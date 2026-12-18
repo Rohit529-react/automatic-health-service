@@ -1,0 +1,38 @@
+{% extends 'layout.html' %}
+{% block content %}
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-heading">
+        <h2>Recent Alerts</h2>
+        <span class="badge badge-danger">{{ stats.total_alerts }} total</span>
+      </div>
+      <table class="table">
+        <thead>
+          <tr><th>Timestamp</th><th>Score</th><th>Message</th><th>Source</th></tr>
+        </thead>
+        <tbody>
+          {% for alert in recent_alerts %}
+          <tr>
+            <td>{{ alert.timestamp }}</td>
+            <td>{{ alert.score }}</td>
+            <td>{{ alert.message }}</td>
+            <td>{{ alert.source }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Alert summary</h2>
+      <p class="small-text">This page is designed for incident triage and alert review.</p>
+      <ul>
+        <li><strong>Total alerts:</strong> {{ stats.total_alerts }}</li>
+        <li><strong>Alert rate:</strong> {{ stats.alert_rate }}</li>
+        <li><strong>Last alert:</strong> {{ stats.last_alert.message if stats.last_alert else 'None' }}</li>
+      </ul>
+      <form action="/clear-alerts" method="post">
+        <button class="btn btn-secondary" type="submit">Clear all alerts</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or 'Automatic Health Service' }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <header>
+      <div class="container header-top">
+        <div>
+          <h1>Automatic Health Service</h1>
+          <p class="small-text">A professional log monitoring dashboard with anomaly detection, alerting, and queue management.</p>
+        </div>
+        <nav class="nav-bar">
+          <a href="/" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
+          <a href="/alerts" class="nav-link {% if active_page == 'alerts' %}active{% endif %}">Alerts</a>
+          <a href="/settings" class="nav-link {% if active_page == 'settings' %}active{% endif %}">Settings</a>
+        </nav>
+      </div>
+      <div class="container header-meta">
+        <span class="badge">{{ stats.model_name }} model</span>
+        <span class="badge badge-warning">Threshold {{ stats.threshold }}</span>
+        <span class="badge">Queue: {{ queue_size }}</span>
+        <span class="badge badge-danger">Redis {{ 'online' if redis_ok else 'offline' }}</span>
+      </div>
+    </header>
+    <main class="container">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

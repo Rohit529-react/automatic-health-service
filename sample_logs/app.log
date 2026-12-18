@@ -1,0 +1,5 @@
+2026-07-02T10:00:00Z INFO Starting application
+2026-07-02T10:00:05Z INFO HTTP GET /health
+2026-07-02T10:01:12Z ERROR Failed to connect to database
+2026-07-02T10:01:13Z WARN Query returned empty result
+2026-07-02T10:02:33Z ERROR Timeout while calling external service

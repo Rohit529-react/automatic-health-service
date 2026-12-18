@@ -1,0 +1,104 @@
+{% extends 'layout.html' %}
+{% block content %}
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>Logs processed</h3>
+          <p class="badge">{{ stats.total_logs }}</p>
+          <p class="small-text">Total records stored in the dashboard view.</p>
+        </div>
+        <div class="card">
+          <h3>Anomalies detected</h3>
+          <p class="badge badge-danger">{{ stats.total_alerts }}</p>
+          <p class="small-text">Alerts generated from log patterns and anomaly scores.</p>
+        </div>
+        <div class="card">
+          <h3>Alert rate</h3>
+          <p class="badge">{{ stats.alert_rate }}</p>
+          <p class="small-text">Share of logs that exceeded the anomaly threshold.</p>
+        </div>
+      </div>
+
+      {% if not redis_ok %}
+      <div class="card alert">
+        <strong>Redis is unavailable.</strong>
+        <p>The queue service is offline, so new logs cannot be processed until Redis starts.</p>
+      </div>
+      {% endif %}
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-heading">
+            <h2>Live actions</h2>
+            <span class="badge">Quick controls</span>
+          </div>
+          <form action="/send" method="post">
+            <label for="message">Manual log entry</label>
+            <input id="message" class="form-input" name="message" placeholder="Type a log message" required>
+            <label for="source">Source label</label>
+            <input id="source" class="form-input" name="source" placeholder="e.g. backend, api, worker" value="web">
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+              <button class="btn" type="submit">Send log</button>
+              <button class="btn btn-secondary" formaction="/generate-sample" formmethod="post">Generate sample logs</button>
+              <button class="btn btn-secondary" formaction="/clear-alerts" formmethod="post">Clear alerts</button>
+              <button class="btn btn-secondary" formaction="/download-logs" formmethod="get">Export JSON</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-heading">
+            <h2>Latest alert</h2>
+            <span class="badge">Status</span>
+          </div>
+          {% if stats.last_alert %}
+          <p><strong>{{ stats.last_alert.message }}</strong></p>
+          <p class="small-text">Score: {{ stats.last_alert.score }} · Source: {{ stats.last_alert.source }}</p>
+          {% else %}
+          <p>No alerts have been raised yet.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Recent logs</h2>
+        <table class="table">
+          <thead>
+            <tr><th>Timestamp</th><th>Source</th><th>Message</th></tr>
+          </thead>
+          <tbody>
+            {% for log in recent_logs %}
+            <tr><td>{{ log.timestamp }}</td><td>{{ log.source }}</td><td>{{ log.message }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Source breakdown</h2>
+        <table class="table">
+          <thead>
+            <tr><th>Source</th><th>Count</th></tr>
+          </thead>
+          <tbody>
+            {% for source, count in stats.source_counts.items() %}
+            <tr><td>{{ source }}</td><td>{{ count }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Recent alerts</h2>
+        <table class="table">
+          <thead>
+            <tr><th>Timestamp</th><th>Score</th><th>Message</th></tr>
+          </thead>
+          <tbody>
+            {% for alert in recent_alerts %}
+            <tr><td>{{ alert.timestamp }}</td><td>{{ alert.score }}</td><td>{{ alert.message }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+{% endblock %}
